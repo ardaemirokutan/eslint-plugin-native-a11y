@@ -14,6 +14,8 @@ This applies to React Native's own `Switch` and `Slider` (from `react-native` or
 
 The name can come from `accessibilityLabel`, `aria-label`, `aria-labelledby` / `accessibilityLabelledBy`, text inside the element, or a labelled child (an image with `alt` or `accessibilityLabel`).
 
+`Link` from `expo-router` or `@react-navigation/native` is checked like a touchable, so an icon-only `<Link href="/settings"><SettingsIcon /></Link>` is reported. With `asChild`, the `Link` passes the press to its child, so the child is checked instead. A `Link` imported from anywhere else is a custom component and is left alone.
+
 An interactive `role` counts on React Native's own components and on your `touchables`. A custom component with a role, such as `<FilterChip role="checkbox" label="…" />`, is assumed to name itself from its own props.
 
 The rule only reports what it can be sure of. Text from a variable, a function call or a component it doesn't know is assumed to give a name. It reports when the only content is images, icons, SVG or empty layout views.

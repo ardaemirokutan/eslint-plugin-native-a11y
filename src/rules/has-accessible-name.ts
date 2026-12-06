@@ -25,6 +25,27 @@ interface NameOptions {
 const CONTROLS: readonly string[] = ['Switch', 'Slider'];
 const CONTROL_SOURCES: readonly string[] = ['react-native', '@react-native-community/slider'];
 
+/** Routers whose `Link` is pressable, so it needs a name like any touchable. */
+const LINK_SOURCES: readonly string[] = ['expo-router', '@react-navigation/native'];
+
+/** Local names of `Link` imported from a router, e.g. `import { Link as RouterLink } from 'expo-router'`. */
+function routerLinkNames(program: JSX.Program): Set<string> {
+  const names = new Set<string>();
+  for (const statement of program.body) {
+    if (statement.type !== 'ImportDeclaration' || !LINK_SOURCES.includes(String(statement.source.value))) continue;
+    for (const specifier of statement.specifiers) {
+      if (
+        specifier.type === 'ImportSpecifier' &&
+        specifier.imported.type === 'Identifier' &&
+        specifier.imported.name === 'Link'
+      ) {
+        names.add(specifier.local.name);
+      }
+    }
+  }
+  return names;
+}
+
 /**
  * Names the file gives its own components, or imports from somewhere other than React Native.
  * A `Switch` or `Slider` among them is a custom component (an animated `Slider` indicator, an
@@ -145,6 +166,11 @@ export default createRule('has-accessible-name', {
       customNames ??= customComponentNames(context.sourceCode.ast);
       return !customNames.has(name);
     };
+    let linkNames: Set<string> | undefined;
+    const isRouterLink = (name: string): boolean => {
+      linkNames ??= routerLinkNames(context.sourceCode.ast);
+      return linkNames.has(name);
+    };
     return {
       JSXElement(node) {
         const opening = node.openingElement;
@@ -154,8 +180,13 @@ export default createRule('has-accessible-name', {
         // A custom component with a role names itself from its own props
         // (`<Chip role="checkbox" label="…" />`), so only React Native's components count.
         const control = isControl(name);
+        const link = isRouterLink(name);
+        // `asChild` hands the press to the child, which this rule checks on its own.
+        // A dynamic `asChild` might be on, so only a known `false` keeps the Link in scope.
+        const asChild = getProp(attributes, 'asChild');
+        if (link && asChild !== undefined && looseBoolean(asChild) !== false) return;
         const isInteractive =
-          ((control || isTouchable(name, touchables)) && role !== 'none' && role !== 'presentation') ||
+          ((control || link || isTouchable(name, touchables)) && role !== 'none' && role !== 'presentation') ||
           (role !== undefined && INTERACTIVE_ROLES.includes(role) && isHostComponent(name, touchables));
         if (!isInteractive) return;
         if (hasSpreadProps(attributes) || isHidden(attributes) || hasLabel(attributes)) return;

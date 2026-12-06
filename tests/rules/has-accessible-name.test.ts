@@ -13,6 +13,16 @@ const missing = (element: string): { messageId: string; data: { element: string 
 
 jsxTester.run('has-accessible-name', rule, {
   valid: [
+    // A router Link is named like any touchable: by text, a label, or its child with asChild.
+    "import { Link } from 'expo-router';\nconst a = <Link href=\"/settings\">Settings</Link>;",
+    "import { Link } from 'expo-router';\nconst a = <Link href=\"/settings\" accessibilityLabel=\"Settings\"><SettingsIcon /></Link>;",
+    "import { Link } from '@react-navigation/native';\nconst a = <Link screen=\"Settings\" aria-label=\"Settings\"><SettingsIcon /></Link>;",
+    "import { Link } from 'expo-router';\nconst a = <Link href=\"/settings\" {...props}><SettingsIcon /></Link>;",
+    "import { Link } from 'expo-router';\nconst a = <Link href=\"/settings\" asChild><Pressable accessibilityLabel=\"Settings\"><SettingsIcon /></Pressable></Link>;",
+    "import { Link } from 'expo-router';\nconst a = <Link href=\"/settings\" asChild={isWrapped}><SettingsIcon /></Link>;",
+    // A Link from anywhere else is a custom component.
+    "import { Link } from './Link';\nconst a = <Link to=\"/settings\"><SettingsIcon /></Link>;",
+    '<Link href="/settings"><SettingsIcon /></Link>',
     '<Switch accessibilityLabel="Notifications" value={on} onValueChange={set} />',
     '<Slider aria-label={volumeLabel} />',
     '<Slider {...props} />',
@@ -70,6 +80,26 @@ jsxTester.run('has-accessible-name', rule, {
     },
   ],
   invalid: [
+    {
+      code: "import { Link } from 'expo-router';\nconst a = <Link href=\"/settings\"><SettingsIcon /></Link>;",
+      errors: [missing('Link')],
+    },
+    {
+      code: "import { Link } from '@react-navigation/native';\nconst a = <Link screen=\"Settings\"><SettingsIcon /></Link>;",
+      errors: [missing('Link')],
+    },
+    {
+      code: "import { Link as RouterLink } from 'expo-router';\nconst a = <RouterLink href=\"/settings\"><SettingsIcon /></RouterLink>;",
+      errors: [missing('RouterLink')],
+    },
+    {
+      code: "import { Link } from 'expo-router';\nconst a = <Link href=\"/settings\" asChild={false}><SettingsIcon /></Link>;",
+      errors: [missing('Link')],
+    },
+    {
+      code: "import { Link } from 'expo-router';\nconst a = <Link href=\"/settings\" asChild><Pressable><SettingsIcon /></Pressable></Link>;",
+      errors: [missing('Pressable')],
+    },
     { code: '<Switch value={on} onValueChange={set} />', errors: [missingControl('Switch')] },
     { code: '<Slider value={volume} />', errors: [missingControl('Slider')] },
     {
@@ -133,8 +163,13 @@ jsxTester.run('has-accessible-name', rule, {
 });
 
 tsxTester.run('has-accessible-name (TSX)', rule, {
-  valid: ['<Switch aria-label={label as string} />', '<Pressable onPress={close} accessibilityLabel={"Close" as const}><CloseIcon /></Pressable>'],
+  valid: [
+    "import { Link, type Href } from 'expo-router';\nconst a = <Link href={'/settings' as Href} accessibilityLabel=\"Settings\"><SettingsIcon /></Link>;",'<Switch aria-label={label as string} />', '<Pressable onPress={close} accessibilityLabel={"Close" as const}><CloseIcon /></Pressable>'],
   invalid: [
+    {
+      code: "import { Link, type Href } from 'expo-router';\nconst a = <Link href={'/settings' as Href}><SettingsIcon /></Link>;",
+      errors: [missing('Link')],
+    },
     {
       code: 'const x = <Pressable onPress={(): void => close()}><CloseIcon size={24 as number} /></Pressable>;',
       errors: [missing('Pressable')],
