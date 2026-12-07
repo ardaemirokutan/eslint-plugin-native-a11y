@@ -53,6 +53,7 @@ const STRICT: RuleSet = {
   ...RECOMMENDED,
   'has-accessibility-hint': 'error',
   'has-accessibility-props': 'error',
+  'has-autofill-props': 'error',
   'has-valid-accessibility-component-type': 'error',
   'has-valid-accessibility-ignores-invert-colors': 'error',
   'has-valid-accessibility-states': 'error',

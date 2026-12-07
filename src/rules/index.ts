@@ -2,6 +2,7 @@ import type { Rule } from 'eslint';
 import hasAccessibilityHint from './has-accessibility-hint';
 import hasAccessibilityProps from './has-accessibility-props';
 import hasAccessibleName from './has-accessible-name';
+import hasAutofillProps from './has-autofill-props';
 import hasValidAccessibilityActions from './has-valid-accessibility-actions';
 import hasValidAccessibilityComponentType from './has-valid-accessibility-component-type';
 import hasValidAccessibilityDescriptors from './has-valid-accessibility-descriptors';
@@ -25,6 +26,7 @@ export const rules = {
   'has-accessibility-hint': hasAccessibilityHint,
   'has-accessibility-props': hasAccessibilityProps,
   'has-accessible-name': hasAccessibleName,
+  'has-autofill-props': hasAutofillProps,
   'has-valid-accessibility-actions': hasValidAccessibilityActions,
   'has-valid-accessibility-component-type': hasValidAccessibilityComponentType,
   'has-valid-accessibility-descriptors': hasValidAccessibilityDescriptors,

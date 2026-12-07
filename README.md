@@ -102,6 +102,7 @@ What behaves differently:
 | [no-test-id-as-label](docs/rules/no-test-id-as-label.md) | `testID` isn't reused as the spoken label | 2.4.6 | ✅ 🆕 |
 | [no-hint-repeats-label](docs/rules/no-hint-repeats-label.md) | `accessibilityHint` doesn't repeat the label | 2.4.6 | ✅ 🆕 |
 | [text-input-has-label](docs/rules/text-input-has-label.md) | `TextInput` has a label, not just a placeholder | 3.3.2, 4.1.2 | 🆕 |
+| [has-autofill-props](docs/rules/has-autofill-props.md) | `secureTextEntry` inputs set `autoComplete` or `textContentType` so password managers can fill them | 1.3.5 | 🆕 |
 | [has-valid-accessibility-language](docs/rules/has-valid-accessibility-language.md) | `accessibilityLanguage` is a well-formed BCP 47 language tag | 3.1.2 | ✅ 🆕 |
 | [has-valid-accessibility-descriptors](docs/rules/has-valid-accessibility-descriptors.md) | Touchables and `TextInput` have a role, label or actions | 4.1.2 | ✅ |
 | [has-valid-accessibility-role](docs/rules/has-valid-accessibility-role.md) | `accessibilityRole` and `role` values exist | 4.1.2 | ✅ |
