@@ -20,6 +20,7 @@ import noHintRepeatsLabel from './no-hint-repeats-label';
 import noNestedTouchables from './no-nested-touchables';
 import noTestIdAsLabel from './no-test-id-as-label';
 import textInputHasLabel from './text-input-has-label';
+import touchTargetSize from './touch-target-size';
 
 export const rules = {
   'has-accessibility-hint': hasAccessibilityHint,
@@ -43,6 +44,7 @@ export const rules = {
   'no-nested-touchables': noNestedTouchables,
   'no-test-id-as-label': noTestIdAsLabel,
   'text-input-has-label': textInputHasLabel,
+  'touch-target-size': touchTargetSize,
 } satisfies Record<string, Rule.RuleModule>;
 
 export type RuleName = keyof typeof rules;

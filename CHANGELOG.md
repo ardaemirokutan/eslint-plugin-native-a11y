@@ -7,6 +7,7 @@
 - Shared settings: list your own components once in `settings['native-a11y']` (`touchables`, `textComponents`, `iconComponents`) instead of in every rule's options. Rule options are merged with them ([#22](https://github.com/imssurya/eslint-plugin-native-a11y/pull/22), thanks @monishak23).
 - New rule `no-hint-repeats-label`: an `accessibilityHint` that repeats the label makes screen readers say the same word twice and still not explain what the control does (WCAG 2.4.6). In `recommended` ([#26](https://github.com/imssurya/eslint-plugin-native-a11y/pull/26), thanks @DYYKARE).
 - New rule `text-input-has-label`: a `TextInput` needs a label, and a placeholder isn't one (WCAG 3.3.2, 4.1.2). In `strict` ([#25](https://github.com/imssurya/eslint-plugin-native-a11y/pull/25), thanks @DYYKARE).
+- New rule `touch-target-size`: a touchable whose `width` or `height` (inline or in a same-file `StyleSheet`) is below 24 needs a `hitSlop` that makes up the difference; the `minimumSize` option sets a stricter 44 or 48 (WCAG 2.5.8). In `strict` ([#10](https://github.com/imssurya/eslint-plugin-native-a11y/issues/10)).
 
 ## 0.2.0 (2026-12-06)
 

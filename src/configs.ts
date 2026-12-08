@@ -59,6 +59,7 @@ const STRICT: RuleSet = {
   'has-valid-accessibility-traits': 'error',
   'no-disabled-font-scaling': 'error',
   'text-input-has-label': 'error',
+  'touch-target-size': 'error',
 };
 
 export const RULE_SETS = {
