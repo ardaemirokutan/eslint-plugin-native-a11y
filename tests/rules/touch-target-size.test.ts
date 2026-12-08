@@ -27,6 +27,20 @@ jsxTester.run('touch-target-size', rule, {
     '<Pressable style={({ pressed }) => ({ width: 10, height: 10 })} />',
     '<Pressable style={cond && { width: 10, height: 10 }} />',
     '<Pressable style={{ width: 10, height: 10, ...base }} />',
+    // shadowed `styles` is not the top-level sheet
+    'const styles = StyleSheet.create({ a: { width: 10, height: 10 } }); const f = (styles) => <Pressable style={styles.a} />;',
+    'const styles = StyleSheet.create({ a: { width: 10, height: 10 } }); const f = () => { const styles = useStyles(); return <Pressable style={styles.a} />; };',
+    // a sheet with a spread or computed key is incomplete
+    'const styles = StyleSheet.create({ a: { width: 10, height: 10 }, ...overrides }); <Pressable style={styles.a} />',
+    'const styles = StyleSheet.create({ a: { width: 10, height: 10 }, [key]: {} }); <Pressable style={styles.a} />',
+    // an unknown entry may carry minWidth/minHeight
+    '<Pressable style={[props.style, { width: 10, height: 10 }]} />',
+    '<Pressable style={[{ width: 10, height: 10 }, props.style]} />',
+    // flex, flexGrow and alignSelf can grow the target
+    '<Pressable style={{ flex: 1, width: 10, height: 10 }} />',
+    '<Pressable style={{ flexGrow: 1, width: 10, height: 10 }} />',
+    '<Pressable style={{ alignSelf: "stretch", width: 10, height: 10 }} />',
+    '<Pressable style={[{ width: 10, height: 10 }, { flex: grow }]} />',
     // spread props may carry style or hitSlop
     '<Pressable {...props} style={{ width: 10, height: 10 }} />',
     // minWidth lifts a small width
@@ -57,7 +71,7 @@ jsxTester.run('touch-target-size', rule, {
       errors: [tooSmall('height 12')],
     },
     {
-      code: '<Pressable style={[styles.base, { width: 10, height: 30 }]} />',
+      code: 'const styles = StyleSheet.create({ base: { opacity: 1 } }); <Pressable style={[styles.base, { width: 10, height: 30 }]} />',
       errors: [tooSmall('width 10')],
     },
     {

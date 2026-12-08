@@ -10,7 +10,7 @@ A control smaller than a fingertip is hard to hit for people with tremors, large
 
 The rule reads a touchable's `style` when it is an inline object, an array of objects, or a style from a `StyleSheet.create` in the same file (`style={styles.close}`), and reports a `width` or `height` below the minimum. Later entries in an array win, as in React Native. `hitSlop` counts: `hitSlop={12}` adds 12 on every side, and `{ top, bottom, left, right }` adds each side that is set.
 
-The rule stays silent when it can't know the answer: a dynamic `width`, `height` or `hitSlop`, a style from a variable, a call or a condition, a spread prop on the element, a spread inside a style object, or a `minWidth`/`minHeight` on that axis. Touchables are the ones `no-nested-touchables` knows (`Pressable`, `TouchableOpacity`…); add your own with `settings['native-a11y'].touchables` or the `touchables` option.
+The rule stays silent when it can't know the answer: a dynamic `width`, `height` or `hitSlop`, a style from a variable, a call or a condition (also as one entry of a style array, since it may set `minWidth`/`minHeight`), a spread prop on the element, a spread inside a style object, a `StyleSheet.create` with a spread or computed key, a `styles` that is a parameter or local variable instead of the top-level sheet, and any style with `minWidth`, `minHeight`, `flex`, `flexGrow` or `alignSelf` (they can make the target bigger than its `width` and `height`). Touchables are the ones `no-nested-touchables` knows (`Pressable`, `TouchableOpacity`…); add your own with `settings['native-a11y'].touchables` or the `touchables` option.
 
 **WCAG:** [2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum) (Level AA)
 
