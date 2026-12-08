@@ -110,6 +110,7 @@ All rules are on by default.
 | [touch-target-size](docs/rules/touch-target-size.md) | Targets are at least 24×24, counting `hitSlop` | 2.5.8 |
 | [no-disabled-font-scaling](docs/rules/no-disabled-font-scaling.md) | Text can grow to 200% | 1.4.4 |
 | [label-not-test-id](docs/rules/label-not-test-id.md) | The spoken label isn't a copy of `testID` | 2.4.6 |
+| [text-contrast](docs/rules/text-contrast.md) | Text colour has 4.5:1 contrast (3:1 for large text) against its background, for literal colours | 1.4.3 |
 
 ## How it decides
 
@@ -117,7 +118,7 @@ All rules are on by default.
 - **Pressable** means a host view with React Native's press handlers (what `Pressable`, the `Touchable*` components and pressable `Text` render), or one with an interactive role. `accessible={false}` opts out.
 - **Hidden** subtrees are skipped: `aria-hidden`, `accessibilityElementsHidden`, `importantForAccessibility="no-hide-descendants"`, `display: 'none'`.
 - **Names** are worked out the way VoiceOver and TalkBack do: `aria-labelledby` / `accessibilityLabelledBy` (by `nativeID`), then `aria-label` / `accessibilityLabel`, then the text and labelled images inside.
-- **Limits:** tests don't run layout, so sizes are only checked when they're set as numbers. Colour contrast isn't checked.
+- **Limits:** tests don't run layout, so sizes are only checked when they're set as numbers, and contrast only when the colours are set as literals (see [text-contrast](docs/rules/text-contrast.md)).
 
 ## Contributing
 
