@@ -51,8 +51,8 @@ function parseColor(value: unknown): Rgb | undefined {
   if (hex !== undefined) return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
   const parts = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(color);
   if (parts === null) return undefined;
-  const [, r, g, b] = parts;
-  const channels: Rgb = [Number(r), Number(g), Number(b)];
+  // No array destructuring: React Native's Babel turns it into a @babel/runtime helper import.
+  const channels: Rgb = [Number(parts[1]), Number(parts[2]), Number(parts[3])];
   return channels.some((c) => c > 255) ? undefined : channels;
 }
 
@@ -64,7 +64,8 @@ function luminance([r, g, b]: Rgb): number {
 
 /** Contrast ratio, https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio */
 function contrastRatio(a: Rgb, b: Rgb): number {
-  const [la, lb] = [luminance(a), luminance(b)];
+  const la = luminance(a);
+  const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
