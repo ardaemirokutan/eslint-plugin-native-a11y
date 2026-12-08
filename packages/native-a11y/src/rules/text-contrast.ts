@@ -76,18 +76,28 @@ function isDisabled(element: HostElement): boolean {
 
 /** The `backgroundColor` behind the text, as written: the nearest own or ancestor one. Undefined when none, or when it can't be trusted. */
 function backgroundBehind(text: HostElement): unknown {
+  let background: unknown;
+  // Walk to the root: opacity or disabled above the nearest background still changes what is shown.
   for (let current: HostElement | null = text; current !== null; current = current.parent) {
     const style = flattenStyle(current.props.style);
     // Any of these means the colour on screen isn't the colours we read: stay quiet.
     if (isDisabled(current) || (style.opacity !== undefined && style.opacity !== 1)) return undefined;
-    if (style.backgroundColor !== undefined) return style.backgroundColor;
+    background ??= style.backgroundColor;
+  }
+  return background;
+}
+
+/** A text style value, inherited through the enclosing `Text` elements the way React Native does. */
+function inheritedStyle(text: HostElement, key: string): unknown {
+  for (let current: HostElement | null = text; current !== null && TEXT_TYPES.includes(current.type); current = current.parent) {
+    const value = flattenStyle(current.props.style)[key];
+    if (value !== undefined) return value;
   }
   return undefined;
 }
 
 /** 18pt is 24 and 14pt is 18.66 in React Native's unit (dp), and bold is 700+. Undefined when the size or weight isn't a known value. */
-function isLargeText(style: Readonly<Record<string, unknown>>): boolean | undefined {
-  const { fontSize, fontWeight } = style;
+function isLargeText(fontSize: unknown, fontWeight: unknown): boolean | undefined {
   if (typeof fontSize !== 'number') return undefined;
   const weight = fontWeight === undefined || fontWeight === 'normal' ? 400 : fontWeight === 'bold' ? 700 : Number(fontWeight);
   if (Number.isNaN(weight)) return undefined;
@@ -101,17 +111,19 @@ const rule: AuditRule = {
   fix: 'Use a darker text colour or a lighter background (or the other way round) until the ratio reaches 4.5:1.',
   check(element) {
     if (!TEXT_TYPES.includes(element.type)) return null;
-    const style = flattenStyle(element.props.style);
-    const foreground = parseColor(style.color);
+    // A Text that only wraps other Text draws nothing itself: its children are checked on their own.
+    if (!element.children.some((child) => typeof child === 'string' && child.trim() !== '')) return null;
+    const color = inheritedStyle(element, 'color');
+    const foreground = parseColor(color);
     const backgroundValue = backgroundBehind(element);
     const background = parseColor(backgroundValue);
     if (foreground === undefined || background === undefined) return null;
-    const large = isLargeText(style);
+    const large = isLargeText(inheritedStyle(element, 'fontSize'), inheritedStyle(element, 'fontWeight'));
     // An unknown size could be large text inherited from a parent: only report what fails both limits.
     const required = large === false ? 4.5 : 3;
     const ratio = contrastRatio(foreground, background);
     if (ratio >= required) return null;
-    return `${describeElement(element)} has a contrast of ${(Math.floor(ratio * 100) / 100).toFixed(2)}:1 (${String(style.color)} on ${String(backgroundValue)}), below ${required}:1.`;
+    return `${describeElement(element)} has a contrast of ${(Math.floor(ratio * 100) / 100).toFixed(2)}:1 (${String(color)} on ${String(backgroundValue)}), below ${required}:1.`;
   },
 };
 
