@@ -75,17 +75,40 @@ function isDisabled(element: HostElement): boolean {
   return element.props['aria-disabled'] === true || fromState === true;
 }
 
+const PLAIN_TYPES: readonly string[] = ['View', 'RCTView', 'ScrollView', 'RCTScrollView'].concat(TEXT_TYPES);
+
+/** True when something may be painted between the text and `holder` (the element with the background): an image, a gradient, an overlay. */
+function drawnBetween(text: HostElement, holder: HostElement): boolean {
+  if (holder === text) return false;
+  const paints = (element: HostElement): boolean =>
+    !PLAIN_TYPES.includes(element.type) || flattenStyle(element.props.style).position === 'absolute';
+  let branch = text;
+  for (let current = text.parent; current !== null; current = current.parent) {
+    if (!PLAIN_TYPES.includes(current.type)) return true;
+    for (const child of current.children) {
+      if (typeof child !== 'string' && child !== branch && paints(child)) return true;
+    }
+    if (current === holder) return false;
+    branch = current;
+  }
+  return false;
+}
+
 /** The `backgroundColor` behind the text, as written: the nearest own or ancestor one. Undefined when none, or when it can't be trusted. */
 function backgroundBehind(text: HostElement): unknown {
   let background: unknown;
+  let holder: HostElement | undefined;
   // Walk to the root: opacity or disabled above the nearest background still changes what is shown.
   for (let current: HostElement | null = text; current !== null; current = current.parent) {
     const style = flattenStyle(current.props.style);
     // Any of these means the colour on screen isn't the colours we read: stay quiet.
     if (isDisabled(current) || (style.opacity !== undefined && style.opacity !== 1)) return undefined;
-    background ??= style.backgroundColor;
+    if (holder === undefined && style.backgroundColor !== undefined) {
+      background = style.backgroundColor;
+      holder = current;
+    }
   }
-  return background;
+  return holder === undefined || drawnBetween(text, holder) ? undefined : background;
 }
 
 /** A text style value, inherited through the enclosing `Text` elements the way React Native does. */
@@ -97,8 +120,12 @@ function inheritedStyle(text: HostElement, key: string): unknown {
   return undefined;
 }
 
-/** 18pt is 24 and 14pt is 18.66 in React Native's unit (dp), and bold is 700+. Undefined when the size or weight isn't a known value. */
+/**
+ * 18pt is 24 and 14pt is 18.66 in React Native's unit (dp), and bold is 700+. No `fontSize`
+ * on any enclosing Text means React Native's default of 14. Undefined when the size or weight is set but isn't a known value.
+ */
 function isLargeText(fontSize: unknown, fontWeight: unknown): boolean | undefined {
+  if (fontSize === undefined) return false;
   if (typeof fontSize !== 'number') return undefined;
   const weight = fontWeight === undefined || fontWeight === 'normal' ? 400 : fontWeight === 'bold' ? 700 : Number(fontWeight);
   if (Number.isNaN(weight)) return undefined;
@@ -120,7 +147,7 @@ const rule: AuditRule = {
     const background = parseColor(backgroundValue);
     if (foreground === undefined || background === undefined) return null;
     const large = isLargeText(inheritedStyle(element, 'fontSize'), inheritedStyle(element, 'fontWeight'));
-    // An unknown size could be large text inherited from a parent: only report what fails both limits.
+    // A size that is set but unreadable could be large text: only report what fails both limits.
     const required = large === false ? 4.5 : 3;
     const ratio = contrastRatio(foreground, background);
     if (ratio >= required) return null;
