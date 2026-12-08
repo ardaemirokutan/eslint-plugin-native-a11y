@@ -41,6 +41,9 @@ jsxTester.run('touch-target-size', rule, {
     '<Pressable style={{ flexGrow: 1, width: 10, height: 10 }} />',
     '<Pressable style={{ alignSelf: "stretch", width: 10, height: 10 }} />',
     '<Pressable style={[{ width: 10, height: 10 }, { flex: grow }]} />',
+    '<Pressable style={{ width: 10, height: 44, flexBasis: 44 }} />',
+    // a `let` sheet can be reassigned
+    'let styles = StyleSheet.create({ a: { width: 10, height: 10 } }); styles = other; <Pressable style={styles.a} />',
     // spread props may carry style or hitSlop
     '<Pressable {...props} style={{ width: 10, height: 10 }} />',
     // minWidth lifts a small width

@@ -14,7 +14,7 @@ import { attributeExpression, attributeValue, objectEntries, unwrap } from '../u
 /** WCAG 2.5.8 asks for 24 CSS pixels. Set `minimumSize` to 44 (iOS) or 48 (Android) to be stricter. */
 const DEFAULT_MINIMUM_SIZE = 24;
 
-const GROWING_KEYS: readonly string[] = ['flex', 'flexGrow', 'alignSelf'];
+const GROWING_KEYS: readonly string[] = ['flex', 'flexGrow', 'flexBasis', 'alignSelf'];
 
 type Dimension = 'width' | 'height';
 const DIMENSIONS: readonly Dimension[] = ['width', 'height'];
@@ -38,7 +38,8 @@ function collectSheets(body: readonly JSX.Node[]): Sheets {
   for (const statement of body) {
     const declaration =
       statement.type === 'ExportNamedDeclaration' && statement.declaration ? statement.declaration : statement;
-    if (declaration.type !== 'VariableDeclaration') continue;
+    // A `let` or `var` sheet can be reassigned later, so only `const` is trusted.
+    if (declaration.type !== 'VariableDeclaration' || declaration.kind !== 'const') continue;
     for (const declarator of declaration.declarations) {
       const { id, init } = declarator;
       if (id.type !== 'Identifier' || !init) continue;
